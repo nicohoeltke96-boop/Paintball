@@ -1,1 +1,1 @@
-var s = document.createElement('script'); s.src = 'fix3.js'; document.body.appendChild(s);
+if (navigator.audioSession) navigator.audioSession.type = 'playback'; addEventListener('touchend', function () { if (ac && ac.state !== 'running') ac.resume(); }); var s = document.createElement('script'); s.src = 'fix3.js'; document.body.appendChild(s);
