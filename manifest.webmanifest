@@ -1,0 +1,23 @@
+{
+ "name": "Paintball-Duell",
+ "short_name": "Paintball",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#14191C",
+ "theme_color": "#14191C",
+ "lang": "de",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
