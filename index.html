@@ -2515,7 +2515,7 @@ if (location.hash === '#pad' || (SMALL && INCL)) startPad(); else { if (HANDY) h
 <script>addEventListener('touchend', function () { if (ac && ac.state !== 'running') ac.resume(); });
 
 // ===== Gegen Freunde: zwei Geräte, direkt verbunden =====
-var NETZ = null, NSTAND = '', NFEHLER = '', NFREUND = null, NV = 1, NZIEL = 10, NCODE = '', NB = false;
+var NETZ = null, NSTAND = '', NFEHLER = '', NFREUND = null, NV = 1, NZIEL = 10, NCODE = '', NB = false, NBR = /firefox|fxios/i.test(navigator.userAgent) ? 'firefox' : /chrom|crios|edg/i.test(navigator.userAgent) ? 'chrome' : 'safari';
 var NADR = /^https?:/.test(location.protocol) && !/claude/.test(location.hostname) ? location.origin + location.pathname : 'https://nicohoeltke96-boop.github.io/Paintball/';
 var NEIS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }] };
 function nzufall(n, z) { var a = new Uint8Array(n), s = '', i; crypto.getRandomValues(a); for (i = 0; i < n; i++) s += z[a[i] % z.length]; return s; }
@@ -2531,25 +2531,24 @@ function nWs(N) {
 }
 function nSend(N, typ, an, inhalt) { if (N.ws && N.ws.readyState === 1) N.ws.send(JSON.stringify({ type: typ, dst: an, payload: inhalt })); }
 function nPost(N, d) {
-  var q = d.payload || {}, pc = N.pc;
+  var q = d.payload || {}, pc = N.pc, m = q.metadata || {}; q = { v: q.connectionId, sdp: q.sdp, c: q.candidate, pb: m.pb, wer: m.wer };
   if (d.type === 'OFFER' && !N.gast && q.pb) {
-    if (q.pb !== NV) { nSend(N, 'ANSWER', d.src, { v: q.v, alt: 1 }); return; }
-    if (N.wer && N.wer !== q.wer && nLebt(N)) { nSend(N, 'ANSWER', d.src, { v: q.v, voll: 1 }); return; }
+    if (N.wer && N.wer !== q.wer && nLebt(N)) { nSend(N, 'LEAVE', d.src); return; }
     N.wer = q.wer; N.an = d.src; pc = nPc(N, q.v); pc.ondatachannel = function (e) { nKanal(N, pc, e.channel); };
-    pc.setRemoteDescription(q.sdp).then(function () { nWarteschlange(N, pc); return pc.createAnswer(); }).then(function (a) { return pc.setLocalDescription(a); }).then(function () { nSend(N, 'ANSWER', d.src, { v: q.v, sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }).catch(function () {});
+    pc.setRemoteDescription(q.sdp).then(function () { nWarteschlange(N, pc); return pc.createAnswer(); }).then(function (a) { return pc.setLocalDescription(a); }).then(function () { nSend(N, 'ANSWER', d.src, { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, type: 'data', connectionId: q.v, browser: NBR }); }).catch(function () {});
+  } else if (d.type === 'LEAVE' && N.gast && d.src === N.an && !N.letztGast && !nLebt(N)) { nEnde('In diesem Spiel sind schon zwei Leute.');
   } else if (d.type === 'ANSWER' && N.gast && pc && q.v === pc.v) {
-    if (q.voll || q.alt) { nEnde(q.voll ? 'In diesem Spiel sind schon zwei Leute.' : 'Ihr habt verschiedene Versionen. Ladet das Spiel beide neu.'); return; }
     N.antwort = nJetzt(); pc.setRemoteDescription(q.sdp).then(function () { nWarteschlange(N, pc); }).catch(function () {});
   } else if (d.type === 'CANDIDATE' && q.c) { if (pc && pc.v === q.v) { if (pc.remoteDescription) pc.addIceCandidate(q.c).catch(function () {}); else pc.warte.push(q.c); } else { (N.frueh = N.frueh || []).push(q); if (N.frueh.length > 40) N.frueh.shift(); } }
 }
 function nWarteschlange(N, pc) { var l = pc.warte.concat((N.frueh || []).filter(function (q) { return q.v === pc.v; }).map(function (q) { return q.c; })); pc.warte = []; l.forEach(function (c) { pc.addIceCandidate(c).catch(function () {}); }); }
 function nPc(N, v) {
   if (N.pc) { N.pc.onicecandidate = N.pc.onconnectionstatechange = N.pc.ondatachannel = null; N.pc.close(); } N.f = N.r = null; var pc = N.pc = new RTCPeerConnection(NEIS); pc.v = v; pc.warte = []; pc.seit = nJetzt();
-  pc.onicecandidate = function (e) { if (e.candidate) nSend(N, 'CANDIDATE', N.an, { v: v, c: e.candidate.toJSON() }); }; pc.onconnectionstatechange = function () { if (N.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) N.letzt = -1e9; }; return pc;
+  pc.onicecandidate = function (e) { if (e.candidate) nSend(N, 'CANDIDATE', N.an, { candidate: e.candidate.toJSON(), type: 'data', connectionId: v }); }; pc.onconnectionstatechange = function () { if (N.pc === pc && (pc.connectionState === 'failed' || pc.connectionState === 'closed')) N.letzt = -1e9; }; return pc;
 }
 function nRuf(N) { // Gast klopft an, bis der Freund da ist
-  if (N.zu || !N.gast || !N.offen || nLebt(N)) return; N.antwort = 0; var pc = nPc(N, nzufall(8, 'abcdefghijklmnopqrstuvwxyz')); nKanal(N, pc, pc.createDataChannel('f', { ordered: false, maxRetransmits: 0 })); nKanal(N, pc, pc.createDataChannel('r'));
-  pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { nSend(N, 'OFFER', N.an, { pb: NV, wer: N.wer, v: pc.v, sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp } }); }).catch(function () {});
+  if (N.zu || !N.gast || !N.offen || nLebt(N)) return; N.antwort = 0; var pc = nPc(N, 'dc_' + nzufall(11, 'abcdefghijklmnopqrstuvwxyz0123456789')); nKanal(N, pc, pc.createDataChannel('f', { ordered: false, maxRetransmits: 0 })); nKanal(N, pc, pc.createDataChannel('r'));
+  pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { nSend(N, 'OFFER', N.an, { sdp: { type: pc.localDescription.type, sdp: pc.localDescription.sdp }, type: 'data', connectionId: pc.v, browser: NBR, label: pc.v, reliable: false, serialization: 'binary', metadata: { pb: NV, wer: N.wer } }); }).catch(function () {});
 }
 function nKanal(N, pc, k) {
   N[k.label] = k; k.onmessage = function (m) { if (N !== NETZ || N.pc !== pc) return; var d; try { d = JSON.parse(m.data); } catch (e) { return; } N.letzt = nJetzt(); if (Array.isArray(d)) nLies(N, d); };
@@ -2557,7 +2556,7 @@ function nKanal(N, pc, k) {
 }
 function nLebt(N) { return !!(N && N.r && N.r.readyState === 'open' && nJetzt() - N.letzt < 4000); }
 function nSag(d, schnell) { var N = NETZ, k = N && (schnell ? N.f : N.r); if (k && k.readyState === 'open' && !(schnell && k.bufferedAmount > 4000)) try { k.send(JSON.stringify(d)); } catch (e) {} }
-function nHallo(N) { nSag(['hallo', CFG.skin0, CFG.w1, CFG.w2, N.spielt ? 1 : 0]); }
+function nHallo(N) { nSag(['hallo', CFG.skin0, CFG.w1, CFG.w2, N.spielt ? 1 : 0, NV]); }
 
 // ----- Anfangen und aufhören -----
 function nNeu(gast, code) {
@@ -2596,7 +2595,7 @@ function nLies(N, d) {
   var p = P[0], q = P[1], t = d[0], i;
   if (t === 's') { nStand(N, d[1]); return; }
   if (t === 'da') { N.fremdPause = !!d[1]; return; }
-  if (t === 'hallo') { NFREUND = { skin: SKINS.some(function (s) { return s[0] === d[1]; }) ? d[1] : 'capt', w1: WEAPONS[d[2]] ? d[2] : 'marker', w2: WEAPONS[d[3]] ? d[3] : 'smg' }; N.hin = undefined; N.buf = []; if (N.spielt && mode !== 'lobby') { if (d[4]) { if (q) nFigur(q); } else if (!N.gast) nStart(); } else if (!N.laed) { nZeig('da'); sound('beep'); } return; }
+  if (t === 'hallo') { if (d[5] !== NV) { nEnde('Ihr habt verschiedene Versionen. Ladet das Spiel beide neu.'); return; } N.letztGast = 1; NFREUND = { skin: SKINS.some(function (s) { return s[0] === d[1]; }) ? d[1] : 'capt', w1: WEAPONS[d[2]] ? d[2] : 'marker', w2: WEAPONS[d[3]] ? d[3] : 'smg' }; N.hin = undefined; N.buf = []; if (N.spielt && mode !== 'lobby') { if (d[4]) { if (q) nFigur(q); } else if (!N.gast) nStart(); } else if (!N.laed) { nZeig('da'); sound('beep'); } return; }
   if (t === 'karte' && N.gast && d[1]) { nKarte(d[1], function () { nSag(['bereit']); }); return; }
   if (t === 'bereit' && !N.gast) { N.bereit |= 2; nLos(N); return; }
   if (t === 'los' && N.gast && Array.isArray(d[1]) && d[1].every(function (o) { return nZahl(o[0]) && o[0].length === 3; })) { nAnfang(d[1], d[2] | 0); return; }
