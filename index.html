@@ -310,7 +310,7 @@ function stream(sizes, max) { // Puffer, der jedes Bild neu gefuellt werden kann
   sizes.forEach(function (n, i) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, s * 4, o); o += n * 4; }); gl.bindVertexArray(null);
   return { v: v, b: b, s: s };
 }
-var MAL = null, splats, dots, SPLATS = 3000, splatN = 0, splatAll = 0;
+var MAL = null, splats, dots, SPLATS = 3600, splatN = 0, splatAll = 0;
 function initGL(cv) {
   var arten = [{ antialias: false, powerPreference: 'high-performance' }, { antialias: false }, { antialias: false, powerPreference: 'low-power' }]; if (!gl || gl.isContextLost()) { gl = null; for (var ga = 0; ga < 3 && !gl; ga++) gl = cv.getContext('webgl2', arten[ga]); } if (!gl) return false;
   var PAINT0 = 'uniform sampler2D uSp;float h1(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}const vec3 PC[8]=vec3[8](vec3(1.,.026,.16),vec3(1.,.195,.006),vec3(1.,.645,.010),vec3(.093,.672,.024),vec3(.006,.584,.456),vec3(.013,.328,1.),vec3(.195,.074,1.),vec3(.791,.044,.745));'+
@@ -382,7 +382,7 @@ function initGL(cv) {
   [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]].forEach(function (t) { gl.texParameteri(gl.TEXTURE_2D, t[0], t[1]); });
   shadowFb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowTex, 0); gl.drawBuffers([gl.NONE]); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   splats = stream([3, 3, 4], SPLATS * 6); puffs = stream([3, 3, 3], 500); blobs = stream([3, 3], 120); dots = stream([3, 3, 1], 6000);
-  var wk = gl.getExtension('WEBGL_debug_renderer_info'), nm = String(wk ? gl.getParameter(wk.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); SCHWACH = !HANDY && /adreno|mali|powervr|intel|swiftshader|llvmpipe|basic render/i.test(nm); MENGE = SCHWACH || HANDY ? 0.5 : 1; if (MENGE < 1) SPLATS = 1500; gl.enable(gl.DEPTH_TEST); return true;
+  var wk = gl.getExtension('WEBGL_debug_renderer_info'), nm = String(wk ? gl.getParameter(wk.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); SCHWACH = !HANDY && /adreno|mali|powervr|intel|swiftshader|llvmpipe|basic render/i.test(nm); MENGE = SCHWACH || HANDY ? 0.5 : 1; if (MENGE < 1) SPLATS = 2900; gl.enable(gl.DEPTH_TEST); return true;
 }
 var SUN = V.norm([0.80, HAFEN ? 0.56 : 0.86, 0.46]);
 var now = 0;
@@ -598,7 +598,7 @@ function bakeFloor() {
 }
 
 // ===== Der Platz: 68 x 56 m, um die Mitte gedreht gleich, also fuer beide fair =====
-var HX = ZIMMER ? 53.5 : 34, HZ = ZIMMER ? 45 : 28, solids = [], arenaGeo = new Geo(), shellGeo = new Geo(), groundGeo = new Geo(), ONE = [1, 1, 1], ID = M.move(0, 0, 0);
+var HX = ZIMMER ? 70.5 : 34, HZ = ZIMMER ? 59 : 28, solids = [], arenaGeo = new Geo(), shellGeo = new Geo(), groundGeo = new Geo(), ONE = [1, 1, 1], ID = M.move(0, 0, 0);
 var BLUE = hex('#1C86E8'), ORANGE = hex('#F5691A'), WHITE = hex('#E9EDEE'), GREY = hex('#7C868B'), DARK = hex('#1C2023'), YEL = hex('#F2C230'), WOODC = hex('#A68156'), CEM = hex('#8D9296'), RED = hex('#C22F2B'), TEAL = hex('#1C9C94'), VIO = hex('#6D45B8'), PINK = hex('#D8377F'), TEAM = [BLUE, ORANGE, hex('#D8377F'), hex('#3FB24A'), hex('#8A5BE0'), hex('#F0C81E'), hex('#22B8B0'), hex('#C8261E'), hex('#E8E8E2'), hex('#9ADB2E'), hex('#6FC3F5'), hex('#A0683A'), hex('#FFACD0'), hex('#8A882E'), hex('#3F56B8'), hex('#FF866F')], PAINTED = [hex('#B8493A'), hex('#3D8C86'), hex('#D9A83A'), hex('#5B6FB0')];
 
 var grp = 0, grpN = 0, fixed = false; // Bauteile einer Gruppe duerfen sich beruehren; fixed = nicht kletterbar
@@ -1111,7 +1111,7 @@ function zimmerAtlas() {
 function zimmerBauen() {
   arenaGeo.d = []; shellGeo.d = []; groundGeo.d = []; grassGeo.d = []; solids = []; items = []; splatN = splatAll = 0; beams = null;
   SUN = V.norm([0.42, 0.80, 0.46]); licht(); zimmerAtlas(); STARTS = []; SPOTS = []; grp = grpN = 0;
-  function sol(poly, y0, y1, rund) { fixed = !!rund; solid(poly.map(function (q) { return [q[0] * ZS, q[1] * ZS]; }), y0 * ZS, y1 * ZS); fixed = false; }
+  function sol(poly, y0, y1, rund) { fixed = !!rund; solid(poly.map(function (q) { return [(q[0] - 12) * ZS, (q[1] - 10) * ZS]; }), y0 * ZS, y1 * ZS); fixed = false; }
   var g = arenaGeo, h = hex, PL = 14, X = ZR.x, Zz = ZR.z, H = ZR.h, flach = M.rx(-Math.PI / 2);
   var ROT = h('#EE3A43'), BLAU = h('#2B86F0'), GELB = h('#FFC928'), GRUEN = h('#35B84B'), PINK = h('#F2549A'), LILA = h('#8A55E6'), TUERK = h('#20BFC0'), ORANGE = h('#FF8A2B'), WEISS = h('#F4F0EA'), HOLZ = h('#E0AC6B'), HOLZ2 = h('#C98C4E'), DUNKEL = h('#3B3550'), CREME = h('#FBF0D0');
   function B(x, y, z, w, hh, d, col, rot, ohne) { g.box(at(x, y, z, rot || 0), w, hh, d, col, PL); if (!ohne) sol(rect(x, z, w, d, rot || 0), y, y + hh); }
@@ -1129,12 +1129,13 @@ function zimmerBauen() {
   var FB0 = [ROT, ORANGE, GELB, GRUEN, BLAU, LILA];
   // Boden und Wände (eigener Zeichner), Fenster mit echtem Himmel
   var e = groundGeo, FX0 = -10, FX1 = 14, FY0 = 13, FY1 = 30; function q(a, b, c, d) { e.quad(a, b, c, d, ONE, 0); }
-  q([-X, 0, Zz], [X, 0, Zz], [X, 0, -Zz], [-X, 0, -Zz]); q([-X, 0, Zz], [-X, 0, -Zz], [-X, H, -Zz], [-X, H, Zz]); q([X, 0, -Zz], [X, 0, Zz], [X, H, Zz], [X, H, -Zz]);
-  q([-X, 0, -Zz], [FX0, 0, -Zz], [FX0, H, -Zz], [-X, H, -Zz]); q([FX1, 0, -Zz], [X, 0, -Zz], [X, H, -Zz], [FX1, H, -Zz]); q([FX0, 0, -Zz], [FX1, 0, -Zz], [FX1, FY0, -Zz], [FX0, FY0, -Zz]); q([FX0, FY1, -Zz], [FX1, FY1, -Zz], [FX1, H, -Zz], [FX0, H, -Zz]); q([-X, H, -Zz], [X, H, -Zz], [X, H, Zz], [-X, H, Zz]); q([X, 0, Zz], [-X, 0, Zz], [-X, H, Zz], [X, H, Zz]);
+  var XR = 62, ZF = 52;
+  q([-X, 0, ZF], [XR, 0, ZF], [XR, 0, -Zz], [-X, 0, -Zz]); q([-X, 0, ZF], [-X, 0, -Zz], [-X, H, -Zz], [-X, H, ZF]); q([XR, 0, -Zz], [XR, 0, ZF], [XR, H, ZF], [XR, H, -Zz]);
+  q([-X, 0, -Zz], [FX0, 0, -Zz], [FX0, H, -Zz], [-X, H, -Zz]); q([FX1, 0, -Zz], [XR, 0, -Zz], [XR, H, -Zz], [FX1, H, -Zz]); q([FX0, 0, -Zz], [FX1, 0, -Zz], [FX1, FY0, -Zz], [FX0, FY0, -Zz]); q([FX0, FY1, -Zz], [FX1, FY1, -Zz], [FX1, H, -Zz], [FX0, H, -Zz]); q([-X, H, -Zz], [XR, H, -Zz], [XR, H, ZF], [-X, H, ZF]); q([XR, 0, ZF], [-X, 0, ZF], [-X, H, ZF], [XR, H, ZF]);
   B((FX0 + FX1) / 2, FY0 - 1, -Zz + 1.4, FX1 - FX0 + 3, 1, 3.4, WEISS); [FX0, (FX0 + FX1) / 2, FX1].forEach(function (x) { B(x, FY0, -Zz + 0.2, 0.9, FY1 - FY0, 1, WEISS, 0, true); }); B(2, FY1, -Zz + 0.2, FX1 - FX0 + 1, 1, 1, WEISS, 0, true); B(2, 21, -Zz + 0.2, FX1 - FX0, 0.7, 0.8, WEISS, 0, true);
   // Vorhänge
   [[-13.2, 1], [17.2, 1]].forEach(function (v) { for (var i = 0; i < 6; i++) rolle(at(v[0] + (i - 2.5) * 1.05, 6, -Zz + 1.5), [[0.72, 0], [0.62, 12], [0.66, 25]], 10, i % 2 ? ORANGE : h('#FF9F45')); }); rolle(M.mul(at(-18, 31.4, -Zz + 1.5), M.rz(-Math.PI / 2)), [[0, 0], [0.3, 0], [0.3, 40], [0, 40]], 10, HOLZ2);
-  B(0, 0, -Zz + 0.3, X * 2, 1.6, 0.6, WEISS, 0, true); B(-X + 0.3, 0, 0, 0.6, 1.6, Zz * 2, WEISS, 0, true);
+  B(12, 0, -Zz + 0.3, 100, 1.6, 0.6, WEISS, 0, true); B(-X + 0.3, 0, 10, 0.6, 1.6, 84, WEISS, 0, true); B(XR - 0.3, 0, 10, 0.6, 1.6, 84, WEISS, 0, true);
 
   // Bett links, Länge an der linken Wand
   var bx = -27, bz = -10; [[-9, -17], [9, -17], [-9, 17], [9, 17]].forEach(function (p) { B(bx + p[0], 0, bz + p[1], 1.8, 13, 1.8, HOLZ); }); B(bx, 4.2, bz, 18, 2.6, 34, HOLZ); B(bx, 6, bz - 17.4, 19, 13, 1.2, HOLZ); B(bx, 6, bz + 17.4, 19, 5.6, 1.2, HOLZ);
@@ -1187,13 +1188,44 @@ function zimmerBauen() {
   // Bilder an der Wand
   schild(at(-22, 21, -Zz + 0.15), 8.2, 11.2, 'p0', 1); schild(at(27, 21.4, -Zz + 0.15), 7.6, 10.4, 'p1', 1); schild(M.mul(at(-X + 0.15, 19, 4), M.ry(Math.PI / 2)), 11, 7.9, 'bild', 1); schild(M.mul(at(-X + 0.15, 21, -8), M.ry(Math.PI / 2)), 7, 7, 'uhr', 1);
 
-  [arenaGeo.d, groundGeo.d].forEach(function (d) { for (var i = 0; i < d.length; i += 10) { d[i] *= ZS; d[i + 1] *= ZS; d[i + 2] *= ZS; } });
-  [[0, 24], [30, 26], [-32, 28], [-20, 28], [34, 4], [20, -4], [-6, -14], [8, 30], [-33, 14], [22, 16], [-4, 8], [2, 2]].forEach(function (q) { if (!blocked(q[0] * ZS, q[1] * ZS, 0, 1.8, 0.5)) STARTS.push([q[0] * ZS, q[1] * ZS]); });
-  [[-27, 10.6, 4], [27, 17.3, -20], [0, 0.05, 28], [-27, 0.05, -10], [30, 0.05, -4], [1.6, 8.65, -9.4], [-5, 11.5, -27.4], [22.7, 0.05, 22], [-30, 0.05, 22], [16, 0.05, -14], [-11.9, 7.05, -2.2], [12, 0.05, 2]].forEach(function (q) { SPOTS.push([q[0] * ZS, q[1] * ZS, q[2] * ZS]); });
-  var parts = [[arenaGeo.d, 11], [shellGeo.d, 22]]; world = { sol: pack(parts, false), fol: pack(parts, true), gnd: pack([[groundGeo.d, 9999]], false) }; arenaGeo.d = []; groundGeo.d = []; buildNav(); shadowPass(); leafLight(); zimmerFarbe(); zugBauen(ROT, BLAU, GELB, GRUEN, ORANGE, DUNKEL, PL);
+  (function () { // ===== Der neue Teil des Zimmers: rechts und vorne, alles was steht =====
+    var C8 = [ROT, ORANGE, GELB, GRUEN, TUERK, BLAU, LILA, PINK], TAU = 6.28318, i, k, a;
+    function rohr(a, b, r, c, n) { var L = V.len(V.sub(b, a)); rolle(M.bone(a, b), [[0, 0], [r, 0], [r, L], [0, L]], n || 10, c); }
+    function rund(x, z, r, y0, y1) { var P1 = []; for (var n = 0; n < 8; n++) P1.push([x + Math.cos(n * TAU / 8 + 0.39) * r, z + Math.sin(n * TAU / 8 + 0.39) * r]); sol(P1, y0, y1, true); }
+    // Riesenrad und Karussell: hier nur, was stehen bleibt
+    var rx0 = 53, ry0 = 15.45, rz0 = 4; [-2.6, 2.6].forEach(function (s) { [-7, 7].forEach(function (z) { rohr([rx0 + s * 1.5, 0, rz0 + z], [rx0 + s, ry0, rz0], 0.5, WEISS); sol(rect(rx0 + s * 1.45, rz0 + z * 0.9, 1, 1.6, 0), 0, 4, true); }); }); rolle(M.mul(at(rx0 - 3.2, ry0, rz0), M.rz(-Math.PI / 2)), [[0, 0], [1.4, 0], [1.4, 6.4], [0, 6.4]], 16, ROT); g.box(at(rx0, 0.02, rz0), 10, 0.2, 18, GRUEN, PL);
+    var kx = 46, kz = 26; rolle(at(kx, 0, kz), [[0, 0], [8.2, 0], [8.2, 0.28], [0, 0.28]], 32, LILA); rund(kx, kz, 8.2, 0, 0.28); rund(kx, kz, 1.2, 0, 10); rund(kx, kz, 8, 9.6, 10); rund(kx, kz, 5.3, 10, 11.3); rund(kx, kz, 2.7, 11.3, 12.6);
+    // Farbeimer und Pfützen
+    function see(x, z, r, c, n) { var P1 = [], y = 0.05 + n * 0.006, q, o, w, d; for (k = 0; k < 30; k++) { a = k / 30 * TAU; q = r * (0.78 + 0.16 * Math.sin(a * 3 + n * 2) + 0.12 * Math.sin(a * 5 + n) + 0.07 * Math.sin(a * 9 + n * 3)); P1.push([x + Math.cos(a) * q, y, z + Math.sin(a) * q]); } for (k = 0; k < 30; k++) g.tri([x, y, z], P1[(k + 1) % 30], P1[k], c, LIGHT);
+      for (k = 0; k < 6; k++) { a = k * 1.05 + n; o = r * (1.06 + 0.12 * (k % 3)); w = 0.3 + (k % 3) * 0.22; for (d = 0; d < 9; d++) g.tri([x + Math.cos(a) * o, y, z + Math.sin(a) * o], [x + Math.cos(a) * o + Math.cos((d + 1) / 9 * TAU) * w, y, z + Math.sin(a) * o + Math.sin((d + 1) / 9 * TAU) * w], [x + Math.cos(a) * o + Math.cos(d / 9 * TAU) * w, y, z + Math.sin(a) * o + Math.sin(d / 9 * TAU) * w], c, LIGHT); } }
+    function eimer(x, z, rot, c, liegt) { var m = liegt ? M.mul(at(x, 2.8, z, rot), M.rx(Math.PI / 2)) : at(x, 0, z, rot); rolle(m, [[0, 0], [2.4, 0], [2.7, 5.4], [2.85, 5.4], [2.85, 5.8], [2.5, 5.8], [2.45, 5]], 24, h('#C9D2DC')); rolle(m, [[2.5, 1.2], [2.68, 4.4]], 24, c); rolle(M.mul(m, M.move(0, liegt ? 3.2 : 5, 0)), [[2.5, 0], [0, 0.02]], 24, c); if (liegt) sol(rect(x + Math.sin(rot) * 2.8, z + Math.cos(rot) * 2.8, 4.4, 5.6, rot), 0, 5.4, true); else rund(x, z, 2.7, 0, 5.1); }
+    [[21, 41, 0.3, '#FF2D6F'], [31, 44, 1.3, '#1E9BFF']].forEach(function (f, n) { eimer(f[0], f[1], f[2], h(f[3]), true); see(f[0] + Math.sin(f[2]) * 9, Math.min(48, f[1] + Math.cos(f[2]) * 8), 4, h(f[3]), n); }); eimer(26.4, 38.4, 0, h('#56D62B')); eimer(14.6, 37.4, 0, h('#FFB21A'));
+    [[-7, 31.6, 3, '#56D62B'], [36, 12, 3.2, '#7A4DFF'], [40, -8, 3.4, '#FF7A12'], [-30, 34, 2.8, '#FF2D6F'], [3, 42, 2.8, '#12C9B4'], [24.4, -4.6, 2.2, '#FF2D6F'], [-22.4, 15, 2.2, '#1E9BFF'], [57, 20, 2.4, '#FFD21A']].forEach(function (f, n) { see(f[0], f[1], f[2], h(f[3]), n + 2); });
+    // Puppenhaus, vorne offen
+    var hx = 51, hz = -21; [0, 7.4, 14.8].forEach(function (y, n) { B(hx, y, hz, 19, 0.6, 12, HOLZ); if (n < 2) { B(hx, y + 0.6, hz - 5.8, 19, 6.8, 0.4, [PINK, TUERK][n]); B(hx - 9.3, y + 0.6, hz, 0.4, 6.8, 12, WEISS); B(hx + 9.3, y + 0.6, hz, 0.4, 6.8, 12, WEISS); B(hx - 2, y + 0.6, hz - 2, 0.4, 6.8, 7, CREME); } });
+    [-1, 1].forEach(function (d) { g.box(M.mul(M.mul(M.move(hx, 22.6, hz), M.rz(-d * 0.62)), M.move(d * 6.9, 0, 0)), 14.6, 0.6, 13.4, ROT, PL); for (k = 0; k < 5; k++) sol(rect(hx + d * (1.2 + k * 2.3), hz, 2.4, 13.2, 0), 21.4 - k * 1.64, 22.4 - k * 1.64, true); }); B(hx, 15.4, hz - 5.6, 11, 5, 0.4, GELB, 0, true);
+    B(hx - 6, 0.6, hz - 2.4, 4, 1.4, 5.4, BLAU); B(hx - 6, 2, hz - 4.2, 3.6, 0.6, 1.6, WEISS, 0, true); B(hx + 5, 0.6, hz + 0.5, 3.4, 1.8, 2.6, GELB); B(hx + 6, 8, hz - 4, 5, 1.8, 2.4, LILA); B(hx - 6.6, 8, hz - 3.6, 2.4, 3.6, 2.4, ORANGE); schild(at(hx + 3.6, 3, hz - 5.55), 3, 2.2, 'bild', 1); schild(at(hx - 5.6, 10.4, hz - 5.55), 2.2, 3, 'p1', 1); for (i = 0; i < 5; i++) B(hx + 3, i * 1.5, hz + 14 - i * 1.7, 4, 1.5, 1.7, C8[i]);
+    // Roboter, Rennauto und Dino stehen nur da
+    var rb = at(-22, 0, 42, 2.4), RB = function (x, y, z, w, hh, d, c) { g.box(M.mul(rb, M.move(x, y, z)), w, hh, d, c, PL); }, O, ST = h('#A9B4C4'); function RP(x, y, z) { return M.pt(rb, [x, y, z]); } RB(-1.7, 0, 0, 2, 0.9, 3, DUNKEL); RB(1.7, 0, 0.8, 2, 0.9, 3, DUNKEL); RB(-1.7, 0.9, 0, 1, 2.4, 1, ST); RB(1.7, 0.9, 0.5, 1, 2.4, 1, ST); RB(0, 3.2, 0, 5.6, 5, 3.6, TUERK); RB(0, 4.2, 1.85, 3.6, 2.6, 0.2, CREME); [ROT, GELB, GRUEN].forEach(function (c, n) { O = RP(n * 1.1 - 1.1, 5.5, 2.1); kugel(O[0], O[1], O[2], 0.4, c); }); RB(0, 8.2, 0, 1.2, 0.6, 1.2, DUNKEL); RB(0, 8.8, 0, 4.4, 3.2, 3.2, ORANGE);
+    [-1, 1].forEach(function (s) { O = RP(s, 10.7, 1.7); kugel(O[0], O[1], O[2], 0.65, WEISS); O = RP(s, 10.7, 2.2); kugel(O[0], O[1], O[2], 0.3, DUNKEL); rohr(RP(s * 2.9, 7.2, 0), RP(s * 4.4, s > 0 ? 9.8 : 4.4, 1.6), 0.55, ST); O = RP(s * 4.5, s > 0 ? 10.3 : 4, 1.8); kugel(O[0], O[1], O[2], 0.95, ROT); }); RB(0, 9.3, 1.65, 2.4, 0.4, 0.1, DUNKEL); rohr(RP(0, 12, 0), RP(0, 13.4, 0), 0.14, DUNKEL, 6); O = RP(0, 13.7, 0); kugel(O[0], O[1], O[2], 0.5, ROT); sol(rect(-22, 42, 5.6, 3.6, 2.4), 0, 8.2, true); sol(rect(-22, 42, 4.4, 3.2, 2.4), 8.2, 12);
+    var am2 = at(-2, 0, 40.5, 0.9), A2 = function (x, y, z, w, hh, d, c) { g.box(M.mul(am2, M.move(x, y, z)), w, hh, d, c, PL); }; A2(0, 1.3, 0, 4.4, 1.3, 8.6, LILA); A2(0, 2.6, 0.6, 3.4, 1.4, 3.6, h('#7FD4FF')); A2(0, 4, 0.6, 3.2, 0.3, 3.2, LILA); A2(0, 2.6, 3.9, 5, 0.3, 1.2, GELB); A2(0, 2.61, -2.6, 1, 0.06, 3.2, WEISS); [[-2.5, -2.7], [2.5, -2.7], [-2.5, 2.7], [2.5, 2.7]].forEach(function (p) { O = M.pt(am2, [p[0], 1.6, p[1]]); rad(O[0], O[1], O[2], 1.6, 1.3, 0.9); }); sol(rect(-2, 40.5, 5, 8.6, 0.9), 0, 2.6); O = M.pt(am2, [0, 0, 0.6]); sol(rect(O[0], O[2], 3.4, 3.4, 0.9), 2.6, 4.3);
+    var DG = h('#4CC26A'), dx1 = 53, dz1 = 43; kugel(dx1, 6, dz1, 3.4, DG, 1.35, 1, 1); rohr([dx1 - 3, 7.4, dz1], [dx1 - 7, 14, dz1 - 1], 1.3, DG, 16); kugel(dx1 - 7.4, 15, dz1 - 1, 1.9, DG, 1.35, 0.95, 1); [-1, 1].forEach(function (s) { kugel(dx1 - 8.4, 15.9, dz1 - 1 + s * 1.5, 0.45, WEISS); kugel(dx1 - 8.6, 15.9, dz1 - 1 + s * 1.82, 0.24, DUNKEL); }); [[-2.4, -2], [2.4, -2], [-2.4, 2], [2.4, 2]].forEach(function (p) { rohr([dx1 + p[0], 0, dz1 + p[1]], [dx1 + p[0], 5, dz1 + p[1]], 1.15, DG, 14); rund(dx1 + p[0], dz1 + p[1], 1.2, 0, 4); }); rohr([dx1 + 4, 6.4, dz1], [dx1 + 7.6, 2, dz1 + 1], 0.9, DG, 12); for (i = 0; i < 5; i++) kugel(dx1 - 3 + i * 1.6, 9.1 - Math.abs(i - 2) * 0.35, dz1, 0.8, ORANGE, 0.6, 1.2, 0.5); sol(rect(dx1, dz1, 7.6, 5.4, 0), 3.4, 9, true);
+    // Deckung und Kleinkram im neuen Teil
+    [[-9, 47, 3, 2, ROT, 0.2, 0], [-9, 47, 2, 2, GELB, 0.2, 1.8], [38.6, 2, 2, 4, BLAU, 0, 0], [38.6, 1, 2, 2, ORANGE, 0, 1.8], [-33, 38, 2, 3, GRUEN, 0, 0], [7.6, 47, 4, 2, TUERK, -0.2, 0], [36.4, 47.6, 2, 2, PINK, 0.4, 0], [41, 36.4, 2, 1, GELB, 0.8, 0], [59, 30, 2, 4, LILA, 0, 0], [59, 29, 2, 2, ROT, 0, 1.8], [40.4, -15, 2, 2, GRUEN, 0.3, 0]].forEach(function (s) { stein(s[0], s[6], s[1], s[2], s[3], s[4], s[5]); });
+    wuerfel(-14, 0, 35.4, 4, 0.4, 1); wuerfel(39, 0, 40.4, 4.4, -0.3, 4); buch(-30, 0, 47, 8, 1.6, 6, BLAU, 0.3, 'hefttitel2'); buch(-30, 1.6, 47, 6.4, 1.5, 5, ORANGE, 0.5);
+    kreide(2, 34, 1.2, 8, 0.8, ORANGE); kreide(40, 8, 0.4, 8, 0.8, PINK); kreide(-18, 49, 1.6, 9, 0.8, GRUEN); stift([10, 0.42, 50], [19, 0.42, 49], 0.42, ROT); stift([44, 0.42, -4], [44.6, 0.42, 5], 0.42, GRUEN); stift([-36, 0.42, 33], [-35.4, 0.42, 42], 0.42, BLAU);
+    [[-26, 35, 'blatt', 5.4, 7.4, 0.9], [8, 42.6, 'blatt2', 5.4, 7.4, -0.5], [58, 11, 'blatt', 5, 6.8, 1.6], [44, 41.6, 'karte1', 2.4, 3.4, 0.4], [45.8, 43, 'karte2', 2.4, 3.4, -0.7], [40.6, -3.4, 'puzzle0', 3.6, 3.6, 0.3], [43.8, -10.6, 'puzzle1', 3.6, 3.6, 1.6], [37, 19.4, 'puzzle2', 3.6, 3.6, 0.8], [-12, 41, 'socke', 4.6, 5.8, 2.1], [34, 35, 'keks', 2.4, 2.4, 0], [-4, 48.6, 'keks', 2, 2, 1], [60, 37, 'puzzle0', 3.6, 3.6, 2]].forEach(function (d, n) { schild(M.mul(M.mul(at(d[0], 0.09 + n * 0.003, d[1], d[5]), flach), M.move(0, -d[4] / 2, 0)), d[3], d[4], d[2], 1); });
+    [[-16, 45, PINK], [6, 36, BLAU], [36.8, 27, ROT], [43, 13, GELB], [58, -10, GRUEN], [30, 36, LILA], [-28, 40.4, ORANGE], [48, 38, TUERK], [15, 48, GELB]].forEach(function (k, n) { var R = 0.5 + (n % 3) * 0.16; kugel(k[0], R, k[1], R, k[2]); kugel(k[0] - R * 0.42, R * 1.45, k[1] + R * 0.42, R * 0.24, WEISS); });
+    schild(M.mul(at(XR - 0.15, 17, -4), M.ry(-Math.PI / 2)), 8, 11, 'p0', 1); schild(M.mul(at(XR - 0.15, 18, 22), M.ry(-Math.PI / 2)), 11, 7.9, 'bild', 1); schild(M.mul(at(-8, 16, ZF - 0.15), M.ry(Math.PI)), 8, 11, 'p1', 1); schild(M.mul(at(24, 18, ZF - 0.15), M.ry(Math.PI)), 5, 6.8, 'blatt2', 1); schild(M.mul(at(31, 17, ZF - 0.15), M.ry(Math.PI)), 5, 6.8, 'blatt', 1);
+  })();
+
+  [arenaGeo.d, groundGeo.d].forEach(function (d) { for (var i = 0; i < d.length; i += 10) { d[i] = (d[i] - 12) * ZS; d[i + 1] *= ZS; d[i + 2] = (d[i + 2] - 10) * ZS; } });
+  [[0, 24], [30, 26], [-32, 28], [-20, 28], [34, 4], [20, -4], [-6, -14], [8, 30], [-33, 14], [22, 16], [-4, 8], [2, 2], [57, 49], [40, -3], [-34, 47], [2, 49], [36, 17], [59, -5], [-10, 39], [44, 45], [58, 16], [36, 44], [-26, 31]].forEach(function (q) { var A = (q[0] - 12) * ZS, C = (q[1] - 10) * ZS; if (!blocked(A, C, 0, 1.8, 0.5)) STARTS.push([A, C]); });
+  [[-27, 10.6, 4], [27, 17.3, -20], [0, 0.05, 28], [-27, 0.05, -10], [30, 0.05, -4], [1.6, 8.65, -9.4], [-5, 11.5, -27.4], [22.7, 0.05, 22], [-30, 0.05, 22], [16, 0.05, -14], [-11.9, 7.05, -2.2], [12, 0.05, 2], [47, 8.05, -18], [56, 0.65, -18], [58, 0.05, 18.6], [58, 0.05, 47], [-26, 0.05, 45], [22, 0.05, 34], [26.4, 5.15, 38.4], [40.6, 0.05, 5], [-14, 4.05, 35.4], [51, 15.45, -18]].forEach(function (q) { SPOTS.push([(q[0] - 12) * ZS, q[1] * ZS, (q[2] - 10) * ZS]); });
+  var parts = [[arenaGeo.d, 11], [shellGeo.d, 22]]; world = { sol: pack(parts, false), fol: pack(parts, true), gnd: pack([[groundGeo.d, 9999]], false) }; arenaGeo.d = []; groundGeo.d = []; buildNav(); shadowPass(); leafLight(); zimmerFarbe(); zugBauen(ROT, BLAU, GELB, GRUEN, ORANGE, DUNKEL, PL); drehBauen({ ROT: ROT, BLAU: BLAU, GELB: GELB, GRUEN: GRUEN, PINK: PINK, LILA: LILA, TUERK: TUERK, ORANGE: ORANGE, WEISS: WEISS, HOLZ2: HOLZ2, DUNKEL: DUNKEL, CREME: CREME });
 }
 function zimmerFarbe() { // Farbspuren auf Boden und Spielzeug
-  var S = 77, i, rn = function () { S = (S * 16807) % 2147483647; return S / 2147483647; }; for (i = 0; i < 1500 && splatN < 420; i++) { var o = [(rn() - 0.5) * 96, 1 + rn() * 24, (rn() - 0.5) * 80], w = rn() * 6.28, d = V.norm([Math.sin(w), -0.5 + rn() * 0.7, Math.cos(w)]), t = rayWorld(o, d, 34); if (t && t.t > 0.6 && !blocked(o[0], o[2], o[1], o[1] + 0.2, 0.1)) addSplat(V.add(o, V.mul(d, t.t)), t.n, 0.20 + Math.pow(rn(), 2) * 1.0, BUNT[i % BUNT.length], true); }
+  var S = 77, i, rn = function () { S = (S * 16807) % 2147483647; return S / 2147483647; }; for (i = 0; i < 7000 && splatN < (MENGE < 1 ? 1600 : 1900); i++) { var o = [(rn() - 0.5) * 130, 1 + Math.pow(rn(), 1.6) * 26, (rn() - 0.5) * 108], w = rn() * 6.28, d = V.norm([Math.sin(w), -0.5 + rn() * 0.7, Math.cos(w)]), t = rayWorld(o, d, 34); if (t && t.t > 0.6 && !blocked(o[0], o[2], o[1], o[1] + 0.2, 0.1)) addSplat(V.add(o, V.mul(d, t.t)), t.n, 0.55 + Math.pow(rn(), 1.8) * 3.4, BUNT[i % BUNT.length], true); }
 }
 function zimmerLook(name) {
   var S = STILE[name], nacht = S.neon, alt = { sh: S.sh, fog: S.fog, fd: S.fd, sun: S.sun, sat: S.sat }; S.sat = 1.12; S.fd = nacht ? 0.004 : 0.0022; if (nacht) { S.sh = [.26, .23, .52]; S.sun = [.62, .60, 1.0]; } else { S.sh = [.66, .60, .82]; S.sun = [1.08, 1.02, .92]; S.fog = [1., .93, .82]; } S.neon = 0; comicAn(name); S.neon = nacht; Object.assign(S, alt); STIL = nacht ? 'neon' : name;
@@ -1210,7 +1242,7 @@ function zugBauen(ROT, BLAU, GELB, GRUEN, ORANGE, DUNKEL, PL) {
     b(-2.55, 0.7, 0, 0.7, 0.18, 0.3, DUNKEL); [-1.4, 1.4].forEach(function (X) { [-1, 1].forEach(function (Z) { ro(M.mul(M.move(X, 0.62, Z * 1.15), M.rx(Math.PI / 2)), [[0, -0.2], [0.62, -0.2], [0.62, 0.2], [0, 0.2]], 16, GELB); ro(M.mul(M.move(X, 0.62, Z * 1.38), M.rx(Math.PI / 2)), [[0, -0.04], [0.24, -0.04], [0.24, 0.04], [0, 0.04]], 10, ROT); }); });
     for (var i = 0; i < g.d.length; i += 10) { g.d[i] *= ZS; g.d[i + 1] *= ZS; g.d[i + 2] *= ZS; } return mesh(g); }
   // Strecke in gleich lange Stücke teilen
-  var N = 360, L = [0], i, p = function (a) { return [(4 + Math.cos(a) * 12.5) * ZS, (15.5 + Math.sin(a) * 8.5) * ZS]; }; for (i = 1; i <= N; i++) { var a = p((i - 1) / N * 6.283185), b = p(i / N * 6.283185); L.push(L[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1])); }
+  var N = 360, L = [0], i, p = function (a) { return [(-8 + Math.cos(a) * 12.5) * ZS, (5.5 + Math.sin(a) * 8.5) * ZS]; }; for (i = 1; i <= N; i++) { var a = p((i - 1) / N * 6.283185), b = p(i / N * 6.283185); L.push(L[i - 1] + Math.hypot(a[0] - b[0], a[1] - b[1])); }
   ZUG = { L: L, N: N, p: p, s: 0, v: 0, w: [] }; [[ROT, true, 4.35], [GRUEN, false, 2.62], [GELB, false, 2.62], [ORANGE, false, 2.62]].forEach(function (c, k) { var w = { g: teil(c[0], c[1]), h: c[2] * ZS, lok: c[1], ab: k * 5.5 * ZS }; zugOrt(w); solid(rect(w.x, w.z, 4.6 * ZS, 2.4 * ZS, w.r), 0.1, w.h); w.s = solids[solids.length - 1]; w.s.zug = true; ZUG.w.push(w); });
 }
 function zugOrt(w) { // wo ein Wagen steht und wohin er zeigt
@@ -1224,7 +1256,52 @@ function zugFahren(dt) { // Wagen bewegen, Kollision mitnehmen, Mitfahrer mitneh
   if ((Z.dampf = (Z.dampf || 0) - dt) < 0) { Z.dampf = 0.16; var l = Z.w[0]; puff([l.x + Math.cos(l.r) * 1.5 * ZS, 4.4 * ZS, l.z - Math.sin(l.r) * 1.5 * ZS], [0, 1.5, 0], 0.28, 1.0, 0.75, 1.3, [0.95, 0.95, 1]); }
 }
 function zugTeile(L) { if (ZIMMER && ZUG) ZUG.w.forEach(function (w) { L.push({ g: w.g, m: at(w.x, 0.17 * ZS, w.z, w.r), c: ONE }); }); return L; }
-function amZug(p) { return !!(ZIMMER && ZUG) && ZUG.w.some(function (w) { return p[1] < w.h + 0.15 && Math.abs(p[0] - w.x) < 4 && Math.abs(p[2] - w.z) < 4 && inside(w.s, p[0], p[2]) < 0.15 && p[1] > 0.12; }); }
+// ===== Was sich im Kinderzimmer von selbst bewegt: Riesenrad, Karussell, Flugzeug, Mobile, Ballons =====
+var DREH = null;
+function drehBauen(F) {
+  var PL = 14, TAU = 6.28318, C8 = [F.ROT, F.ORANGE, F.GELB, F.GRUEN, F.TUERK, F.BLAU, F.LILA, F.PINK], WEISS = F.WEISS, GELB = F.GELB, DUNKEL = F.DUNKEL, g, i;
+  function neu() { g = new Geo(); } function fertig() { for (var n = 0; n < g.d.length; n += 10) { g.d[n] *= ZS; g.d[n + 1] *= ZS; g.d[n + 2] *= ZS; } return mesh(g); }
+  function rohr(a, b, r, c, n) { var L = V.len(V.sub(b, a)); g.lathe(M.bone(a, b), [[r, 0], [r, L]], n || 7, c, PL); }
+  function kugel(x, y, z, r, c, sx, sy, sz) { var p = []; for (var n = 0; n <= 7; n++) { var a = n / 7 * Math.PI; p.push([Math.sin(a) * r, -Math.cos(a) * r]); } g.lathe(M.mul(M.move(x, y, z), new Float32Array([sx || 1, 0, 0, 0, 0, sy || 1, 0, 0, 0, 0, sz || 1, 0, 0, 0, 0, 1])), p, 14, c, PL); }
+  function K(m, x, y, z, w, h, d, c) { g.box(M.mul(m, M.move(x, y, z)), w, h, d, c, PL); }
+  var D = { t: 0, S: [], o: function (x, y, z) { return [(x - 12) * ZS, y * ZS, (z - 10) * ZS]; } }, RR = 11.5, RY = 15.45;
+  // Rad mit Speichen
+  neu(); [-1.8, 1.8].forEach(function (x) { for (i = 0; i < 24; i++) { var a = i / 24 * TAU, b = (i + 1) / 24 * TAU; rohr([x, Math.sin(a) * RR, Math.cos(a) * RR], [x, Math.sin(b) * RR, Math.cos(b) * RR], 0.3, C8[Math.floor(i / 3)]); } for (i = 0; i < 8; i++) { a = i / 8 * TAU; rohr([x, 0, 0], [x, Math.sin(a) * RR, Math.cos(a) * RR], 0.2, GELB, 6); } }); for (i = 0; i < 8; i++) { var a = i / 8 * TAU; rohr([-1.9, Math.sin(a) * RR, Math.cos(a) * RR], [1.9, Math.sin(a) * RR, Math.cos(a) * RR], 0.18, DUNKEL, 6); } D.rad = fertig();
+  neu(); K(ID, 0, -3.2, 0, 3.4, 0.4, 3.4, ACC); [-1.6, 1.6].forEach(function (x) { K(ID, x, -2.8, 0, 0.2, 0.7, 3.4, ACC); rohr([x, -2.8, -1.6], [x, 0, 0], 0.09, DUNKEL, 5); rohr([x, -2.8, 1.6], [x, 0, 0], 0.09, DUNKEL, 5); }); D.gon = fertig(); D.gc = C8;
+  // Karussell: Dach, Stangen, Pferde
+  neu(); g.lathe(ID, [[1.1, 0.28], [1.1, 9.6]], 14, WEISS, PL); for (i = 0; i < 16; i++) { var a0 = i / 16 * TAU, a1 = (i + 1) / 16 * TAU, p0 = [Math.cos(a0) * 8.6, 9.6, Math.sin(a0) * 8.6], p1 = [Math.cos(a1) * 8.6, 9.6, Math.sin(a1) * 8.6]; g.tri([0, 13.4, 0], p1, p0, i % 2 ? WEISS : F.ROT, PL); g.tri([0, 9.6, 0], p0, p1, F.CREME, PL); if (i % 2) kugel(p0[0], 9.5, p0[2], 0.42, GELB); } kugel(0, 13.7, 0, 0.8, GELB); for (i = 0; i < 6; i++) { a = i / 6 * TAU; rohr([Math.cos(a) * 6, 0.28, Math.sin(a) * 6], [Math.cos(a) * 6, 9.6, Math.sin(a) * 6], 0.15, GELB, 6); } D.dach = fertig();
+  neu(); kugel(0, 1, 0, 1, ACC, 0.8, 0.85, 1.7); kugel(0, 2.3, 1.7, 0.7, ACC, 0.8, 1.2, 1); kugel(0, 2.2, 2.35, 0.45, F.CREME); [-0.35, 0.35].forEach(function (x) { kugel(x, 3.1, 1.6, 0.2, ACC, 1, 1.8, 1); kugel(x * 1.3, 2.6, 2.25, 0.12, DUNKEL); [-1, 1].forEach(function (z) { rohr([x, 0.6, z], [x, -0.7, z * 1.4], 0.18, ACC, 6); }); }); kugel(0, 1.5, -1.7, 0.4, WEISS, 0.6, 1.5, 0.8); D.pferd = fertig();
+  // Flugzeug und Propeller, Nase zeigt nach -z
+  neu(); g.lathe(M.rx(-Math.PI / 2), [[0, -4.6], [1.0, -4.0], [1.6, -1.5], [1.4, 2], [0.8, 4.2], [0, 4.6]].map(function (q) { return [q[0], -q[1]]; }).reverse(), 14, F.ROT, PL); K(ID, 0, 0, -1.4, 13, 0.3, 2.6, GELB); K(ID, 0, 2.6, -1.4, 13, 0.3, 2.6, GELB); [-4.5, 4.5].forEach(function (x) { K(ID, x, 0.3, -2.2, 0.2, 2.4, 0.2, WEISS); K(ID, x, 0.3, -0.6, 0.2, 2.4, 0.2, WEISS); }); K(ID, 0, 0.2, 3.9, 5, 0.25, 1.5, GELB); K(ID, 0, 0.4, 4, 0.25, 2.2, 1.4, GELB); D.flug = fertig();
+  neu(); K(ID, 0, -3.1, -0.1, 0.55, 6.2, 0.14, DUNKEL); K(ID, 0, -0.35, -0.3, 0.7, 0.7, 0.6, WEISS); D.prop = fertig();
+  // Mobile überm Bett
+  neu(); rohr([0, 0, 0], [0, 5, 0], 0.08, WEISS, 5); [0.4, 1.97].forEach(function (a) { rohr([-Math.cos(a) * 9, 0, -Math.sin(a) * 9], [Math.cos(a) * 9, 0, Math.sin(a) * 9], 0.2, F.HOLZ2, 6); }); [[0.4, 9, 6, 2.2, F.ORANGE, 1], [0.4, -9, 8, 1.5, F.BLAU], [1.97, 9, 5, 1.7, F.GRUEN], [1.97, -9, 9, 1.9, F.PINK]].forEach(function (p) { var x = Math.cos(p[0]) * p[1], z = Math.sin(p[0]) * p[1]; rohr([x, -p[2], z], [x, 0, z], 0.06, WEISS, 5); kugel(x, -p[2] - p[3], z, p[3], p[4]); if (p[5]) g.lathe(M.mul(M.move(x, -p[2] - p[3], z), M.rz(0.35)), [[2.7, -0.06], [4, -0.06], [4, 0.06], [2.7, 0.06], [2.7, -0.06]], 22, GELB, PL); }); kugel(0, -2.4, 0, 1.6, GELB); D.mob = fertig();
+  neu(); kugel(0, 0, 0, 2.3, ACC, 1, 1.2, 1); rohr([0, -9, 0], [0, -2.7, 0], 0.06, WEISS, 5); g.lathe(M.move(0, -3.1, 0), [[0.45, 0], [0.1, 0.5]], 8, ACC, PL); D.ballon = fertig(); D.bal = [[-33, 23, 27, F.ROT], [-29.6, 26.5, 29, GELB], [-34, 28.4, 31, F.BLAU], [57, 24, 36, F.PINK], [53.4, 27.4, 38, F.GRUEN], [57.6, 29.6, 40, F.LILA]].map(function (b) { return { p: D.o(b[0], b[1], b[2]), c: b[3], weg: 0 }; });
+  for (i = 0; i < 8; i++) D.S.push({ art: 'g', i: i }); for (i = 0; i < 6; i++) D.S.push({ art: 'p', i: i }); DREH = D; D.S.forEach(function (w) { drehOrt(w, 0); solid(rect(w.x, w.z, w.w, w.d, w.r), w.y0, w.y1); w.s = solids[solids.length - 1]; w.s.zug = true; });
+}
+function drehOrt(w, t) { // wo eine Gondel oder ein Pferd zur Zeit t ist
+  if (w.art === 'g') { var a = w.i / 8 * 6.28318 + t * 0.085, q = DREH.o(53, 15.45 + Math.sin(a) * 11.5, 4 + Math.cos(a) * 11.5); w.x = q[0]; w.z = q[2]; w.y = q[1]; w.r = 0; w.w = w.d = 3.4 * ZS; w.y0 = q[1] - 3.2 * ZS; w.y1 = q[1] - 2.8 * ZS; }
+  else { a = w.i / 6 * 6.28318 + t * 0.2; q = DREH.o(46 + Math.cos(a) * 6, 2.0 + 0.45 * Math.sin(t * 1.1 + w.i * 2.1), 26 + Math.sin(a) * 6); w.x = q[0]; w.z = q[2]; w.y = q[1]; w.r = -a; w.w = 1.6 * ZS; w.d = 3.6 * ZS; w.y0 = q[1] - 0.2 * ZS; w.y1 = q[1] + 1.8 * ZS; }
+}
+function drehen(dt) { // alles einen Schritt weiter, wer draufsteht, fährt mit
+  var D = DREH; if (!ZIMMER || !D) return; D.t += dt; var K0 = D.o(46, 0, 26), R = 8.2 * ZS, c = Math.cos(dt * 0.2), n = Math.sin(dt * 0.2);
+  D.S.forEach(function (w) {
+    var z0 = w.z, y0 = w.y1, s = w.s, mit = P.filter(function (p) { return !p.out && !p.climb && p.air < 0.1 && Math.abs(p.y - y0) < 0.2 && Math.abs(p.x - w.x) < 5 && Math.abs(p.z - w.z) < 5 && inside(s, p.x, p.z) < 0.18; }); drehOrt(w, D.t);
+    s.cx = w.x; s.cz = w.z; s.y0 = w.y0; s.y1 = w.y1; s.poly = rect(w.x, w.z, w.w, w.d, w.r); var C = Math.cos(w.r), N = Math.sin(w.r); [[N * -1, -C, w.d / 2], [C, -N, w.w / 2], [N, C, w.d / 2], [-C, N, w.w / 2]].forEach(function (q, k) { var e = s.e[k], o = q[0] * w.x + q[1] * w.z + q[2]; e[0] = q[0]; e[1] = q[1]; e[2] = o; var pl = s.planes[k]; pl[0] = q[0]; pl[1] = 0; pl[2] = q[1]; pl[3] = o; }); s.planes[4][3] = w.y1; s.planes[5][3] = -w.y0;
+    mit.forEach(function (p) { p.y = w.y1; if (w.art === 'g') p.z += w.z - z0; });
+  });
+  P.forEach(function (p) { if (p.out || p.climb || p.air > 0.1 || p.y < 0.3) return; var x = p.x - K0[0], z = p.z - K0[2]; if (x * x + z * z > R * R) return; p.x = K0[0] + x * c - z * n; p.z = K0[2] + x * n + z * c; });
+  D.bal.forEach(function (b, k) { // Ballons platzen, wenn eine Kugel trifft, und kommen später wieder
+    if (b.weg > 0) { b.weg -= dt; return; } for (var i = 0; i < balls.length; i++) { var q = balls[i].p, x = q[0] - b.p[0], y = q[1] - b.p[1], z = q[2] - b.p[2]; if (x * x + y * y * 0.7 + z * z < 13) { b.weg = 25; sound('pop', b.p); sound('splat', b.p); for (var j = 0; j < 40 && bits.length < 560; j++) { var v = V.norm([Math.random() - 0.5, Math.random() - 0.4, Math.random() - 0.5]); bits.push({ p: V.add(b.p, V.mul(v, 2)), v: V.mul(v, 5 + Math.random() * 6), c: j % 3 ? b.c.map(function (h) { return h * 1.4 + 0.1; }) : BUNT[j % 8], r: 0.05 + Math.random() * 0.07, t: 1.2 }); } for (j = 0; j < 8; j++) puff(b.p.slice(), [(Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6], 0.5, 2, 0.8, 0.7, b.c); break; } }
+  });
+}
+function drehTeile(L) {
+  var D = DREH; if (!ZIMMER || !D || mode === 'lobby') return L; var t = D.t, o = D.o(53, 15.45, 4); L.push({ g: D.rad, m: M.mul(M.move(o[0], o[1], o[2]), M.rx(-t * 0.085)), c: ONE }); o = D.o(46, 0, 26); L.push({ g: D.dach, m: at(o[0], 0, o[2], -t * 0.2), c: ONE });
+  D.S.forEach(function (w) { L.push({ g: w.art === 'g' ? D.gon : D.pferd, m: at(w.x, w.y, w.z, w.r), c: ONE, a: D.gc[(w.i * 3 + (w.art === 'g' ? 0 : 4)) % 8] }); });
+  var a = t * 0.26, q = D.o(12 + Math.cos(a) * 25, 23 + Math.sin(t * 0.5) * 1.2, 10 + Math.sin(a) * 21), m = M.mul(at(q[0], q[1], q[2], Math.atan2(Math.sin(a) * 25, -Math.cos(a) * 21)), M.rz(-0.30)); L.push({ g: D.flug, m: m, c: ONE }); L.push({ g: D.prop, m: M.mul(M.mul(m, M.move(0, 0, -4.7 * ZS)), M.rz(t * 19)), c: ONE });
+  o = D.o(-26, 31, 6); L.push({ g: D.mob, m: at(o[0], o[1], o[2], t * 0.10), c: ONE }); D.bal.forEach(function (b, k) { if (b.weg > 0) return; var s = clamp(-b.weg, 0, 1); L.push({ g: D.ballon, m: M.move(b.p[0] + Math.sin(t * 0.4 + k * 2) * 0.35, b.p[1] + Math.sin(t * 0.7 + k * 1.7) * 0.5, b.p[2]), c: ONE, a: b.c }); }); return L;
+}
+function amZug(p) { return !!(ZIMMER && DREH) && DREH.S.some(function (w) { return p[1] > w.y0 - 0.15 && p[1] < w.y1 + 0.15 && Math.abs(p[0] - w.x) < 5 && Math.abs(p[2] - w.z) < 5 && inside(w.s, p[0], p[2]) < 0.15; }) || !!(ZIMMER && ZUG) && ZUG.w.some(function (w) { return p[1] < w.h + 0.15 && Math.abs(p[0] - w.x) < 4 && Math.abs(p[2] - w.z) < 4 && inside(w.s, p[0], p[2]) < 0.15 && p[1] > 0.12; }); }
 function buildNav() { // erst beim Start des Spiels, das Gamepad am Handy braucht es nicht
   var c, near = [], i, n;
   for (c = 0; c < NX * NZ; c++) { var p = mid(c); near[c] = solids.filter(function (s) { return Math.hypot(s.cx - p[0], s.cz - p[2]) < s.r + 2.6; }); }
@@ -1909,11 +1986,11 @@ function newRound() { var old = P; P = roster().map(function (t, i) { return pla
 function newMatch() { dealSkins(); score = COLS.map(function () { return 0; }); mode = 'lobby'; newWave(); newRound(); }
 var HELP = [{ n: 'Munition', c: [1.0, 0.62, 0.03], h: '#FFB21A' }, { n: 'Leben', c: [0.10, 0.80, 0.16], h: '#4BE05A' }, { n: 'Schutz', c: [0.05, 0.42, 1.0], h: '#4FB4FF' }], itemNo = 0;
 function newItem(it) { // neuer Platz: frei, nicht derselbe und nicht direkt neben einem Spieler
-  var L = SPOTS.concat([[0, ZIMMER ? 0.05 : CTR, 0]]).filter(function (s) { return !items.some(function (o) { return Math.hypot(o.p[0] - s[0], o.p[2] - s[2]) < 2; }) && !P.some(function (p) { return !isBot(p.i) && Math.hypot(p.x - s[0], p.z - s[2]) < 6; }); }); if (!L.length) return false; var s = L[Math.floor(Math.random() * L.length)]; it.p = [s[0], s[1], s[2]]; it.off = false; it.t = 0; it.k = itemNo++ % 3; return true;
+  var L = SPOTS.concat([[ZIMMER ? -11.2 : 0, ZIMMER ? 0.05 : CTR, ZIMMER ? 7.7 : 0]]).filter(function (s) { return !items.some(function (o) { return Math.hypot(o.p[0] - s[0], o.p[2] - s[2]) < 2; }) && !P.some(function (p) { return !isBot(p.i) && Math.hypot(p.x - s[0], p.z - s[2]) < 6; }); }); if (!L.length) return false; var s = L[Math.floor(Math.random() * L.length)]; it.p = [s[0], s[1], s[2]]; it.off = false; it.t = 0; it.k = itemNo++ % 3; return true;
 }
 function newWave() { // fuenf Stueck: eins in der Mitte und zwei gespiegelte Paare
   items = []; itemNo = Math.floor(Math.random() * 3); var n = SPOTS.length / 2, r = [], i; for (i = 0; i < n; i++) r.push(i); r.sort(function () { return Math.random() - 0.5; });
-  [[0, ZIMMER ? 0.05 : CTR, 0]].concat(r.slice(0, 2).reduce(function (a, k) { return a.concat([SPOTS[k * 2], SPOTS[k * 2 + 1]]); }, [])).forEach(function (s, i) { items.push({ p: [s[0], s[1], s[2]], off: false, t: 0, s: i, k: (itemNo + Math.ceil(i / 2)) % 3 }); }); itemNo += 4; P.forEach(function (p) { p.got = 0; });
+  [[ZIMMER ? -11.2 : 0, ZIMMER ? 0.05 : CTR, ZIMMER ? 7.7 : 0]].concat(r.slice(0, 2).reduce(function (a, k) { return a.concat([SPOTS[k * 2], SPOTS[k * 2 + 1]]); }, [])).forEach(function (s, i) { items.push({ p: [s[0], s[1], s[2]], off: false, t: 0, s: i, k: (itemNo + Math.ceil(i / 2)) % 3 }); }); itemNo += 4; P.forEach(function (p) { p.got = 0; });
 }
 function eye(p) { return [p.x, p.y + p.eyeY * (ZIMMER ? 1.3 : 1), p.z]; }
 
@@ -2315,7 +2392,7 @@ function update(dt) {
   gather(); var live = mode === 'fight' || mode === 'point';
   P.forEach(function (p, i) { if (isBot(i)) { if (mode === 'fight') think(i, dt); else IN[i] = blank(); } });
   if (mode === 'count') [0, 1].forEach(function (i) { var y = IN[i]; P[i].yaw -= y.lx; P[i].pitch = clamp(P[i].pitch - y.ly, -1.3, 1.3); y.lx = y.ly = 0; });
-  zugFahren(dt); P.forEach(function (p, i) { movePlayer(p, IN[i], dt, live); }); moveBalls(dt); moveBombs(dt); moveShells(dt); moveItems(dt);
+  zugFahren(dt); drehen(dt); P.forEach(function (p, i) { movePlayer(p, IN[i], dt, live); }); moveBalls(dt); moveBombs(dt); moveShells(dt); moveItems(dt);
   P.forEach(function (a, i) { for (var j = i + 1; j < P.length; j++) { var b = P[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (a.out || b.out || a.climb || b.climb || d >= 0.7 || d < 0.001 || Math.abs(a.y - b.y) > 1.5) continue; var k = (0.7 - d) / 2 / d; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; [a, b].forEach(function (p) { var q = [p.x, p.y, p.z]; pushOut(q, p.y, 1.2); p.x = q[0]; p.z = q[2]; }); } });
   if (!duel && mode === 'fight') P.forEach(function (p, i) { if (!p.out) return; p.dead -= dt; if (p.dead <= 0) { var n = player(i, p.team); n.got = p.got; P[i] = n; place(n, false); n.safe = 1.8; brains[i] = brain(); IN[i] = blank(); if (i < 2) { padPose[i] = 0; if (src[i] === 'kb') kbProne = false; } } });
   if (mode === 'point' && clock <= 0) newRound(); if (mode === 'match' && clock <= 0 && clock + dt > 0) { if (document.pointerLockElement) document.exitPointerLock(); paint(); }
@@ -2342,7 +2419,7 @@ function previewSkins(t) { // gewaehlte Figuren stehen gross neben dem Menue, am
   var e = [0, 1.25, -dist], a = Math.PI, keep = SUN, fk = FLASH; SUN = V.norm([-0.45, 0.8, -0.75]); FLASH = [0, 0, 0, 0]; gl.viewport(x, y, w, h); gl.clear(gl.DEPTH_BUFFER_BIT); var vpM = M.mul(M.persp(0.62, asp, 0.1, 40), M.view(e, a, -0.055)); hitMerken(wer, vpM, x, y, w, h); scenePass(vpM, e, list, 1, [0.62, 0, 1, 1]); SUN = keep; FLASH = fk; gl.viewport(0, 0, cv.width, cv.height);
 }
 function render(t) {
-  if (mode === 'lobby') { menuBild(t); return; } if (!$('gtip').hidden) $('gtip').hidden = true; if (GROSS) grossZu(); if (MFIT) { MFIT = false; fit(); } now = t; var eyes = humans().map(function (i) { return P[i]; }); var fein = 0, figs = P.map(function (p, i) { var dn = 99; eyes.forEach(function (q) { if (q && q !== p) dn = Math.min(dn, Math.hypot(q.x - p.x, q.z - p.z) / (1 + 1.4 * q.zoomT)); }); var wl = SCHWACH || HANDY ? [2.6, 9] : [8, 20]; if (eyes.indexOf(p) >= 0) dn = 99; p.lv = dn < wl[0] * (p.lv === 0 ? 1.12 : 1) && !(wl[0] < 9 && fein) ? 0 : dn < wl[1] * (p.lv < 2 ? 1.08 : 1) ? 1 : 2; if (!p.lv && !p.out) fein++; if (P.length > 8 && (SCHWACH || HANDY) && p.lv === 1 && dn > 6) p.lv = 2; var l = []; if (!(p.safe > 0 && Math.floor(t * 12) % 2) && !(p.geist && eyes[0] !== p && (t + i) % 1.7 > 0.12)) pose(p, i, l); return l; }), extra = zugTeile(drawItems(t));
+  if (mode === 'lobby') { menuBild(t); return; } if (!$('gtip').hidden) $('gtip').hidden = true; if (GROSS) grossZu(); if (MFIT) { MFIT = false; fit(); } now = t; var eyes = humans().map(function (i) { return P[i]; }); var fein = 0, figs = P.map(function (p, i) { var dn = 99; eyes.forEach(function (q) { if (q && q !== p) dn = Math.min(dn, Math.hypot(q.x - p.x, q.z - p.z) / (1 + 1.4 * q.zoomT)); }); var wl = SCHWACH || HANDY ? [2.6, 9] : [8, 20]; if (eyes.indexOf(p) >= 0) dn = 99; p.lv = dn < wl[0] * (p.lv === 0 ? 1.12 : 1) && !(wl[0] < 9 && fein) ? 0 : dn < wl[1] * (p.lv < 2 ? 1.08 : 1) ? 1 : 2; if (!p.lv && !p.out) fein++; if (P.length > 8 && (SCHWACH || HANDY) && p.lv === 1 && dn > 6) p.lv = 2; var l = []; if (!(p.safe > 0 && Math.floor(t * 12) % 2) && !(p.geist && eyes[0] !== p && (t + i) % 1.7 > 0.12)) pose(p, i, l); return l; }), extra = drehTeile(zugTeile(drawItems(t)));
   var bl = []; P.forEach(function (p) { if (p.out && p.popT >= POPD) return; var g = groundAt(p.x, p.z, p.y) + 0.015, r = (0.55 + 0.5 * p.prone) * (p.sz || 1), k = 0.62 * clamp(1 - (p.y - g) * 0.4, 0.2, 1), x = p.x + Math.sin(p.yaw) * 0.6 * p.prone, z = p.z + Math.cos(p.yaw) * 0.6 * p.prone; [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].forEach(function (q) { bl.push(x + q[0] * r, g, z + q[1] * r, q[0], q[1], k); }); }); gl.bindBuffer(gl.ARRAY_BUFFER, blobs.b); if (bl.length) gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(bl));
   gl.bindFramebuffer(gl.FRAMEBUFFER, post.ms); gl.clearColor(0.70, 0.78, 0.84, 1); gl.viewport(0, 0, cv.width, cv.height); gl.enable(gl.SCISSOR_TEST);
   var show = mode === 'lobby' ? [-1] : humans(); if (!show.length) show = [-1];
@@ -2502,15 +2579,15 @@ function onPhones(peers) {
 }
 var left = {};
 var dead = false;
-function licht() { var z = SUN, x = V.norm(V.cross([0, 0, 1], z)), y = V.cross(z, x), o = V.mul(z, 60), view = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, o), -V.dot(y, o), -V.dot(z, o), 1]); lightVP = M.mul(ZIMMER ? M.ortho(72, 67, -30, 150) : M.ortho(44, 40, HAFEN ? 1 : 21, HAFEN ? 125 : 130), view); }
+function licht() { var z = SUN, x = V.norm(V.cross([0, 0, 1], z)), y = V.cross(z, x), o = V.mul(z, 60), view = new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -V.dot(x, o), -V.dot(y, o), -V.dot(z, o), 1]); lightVP = M.mul(ZIMMER ? M.ortho(96, 88, -50, 170) : M.ortho(44, 40, HAFEN ? 1 : 21, HAFEN ? 125 : 130), view); }
 var KNAME = { hafen: 'Containerhafen', wald: 'Nebelwald', zimmer: 'Kinderzimmer' };
-var baut = false, KART = {}, KTEILE = 'GR,CLIMB,ZUG,ZIMMER,HX,HZ,NX,NZ,STIL,HAFEN,solProg,gndProg,folProg,shFolProg,world,skyProg,skyTex,skyMesh,aoTex,prog,shadowProg,splatProg,shadowTex,shadowFb,lightVP,SUN,VIS,drawn,solids,grpN,rnS,SPOTS,foTex,cubeTex,cubeNone,beams,paths,puddles,nodes,cells,pathG,pathP,pathK,figProg,platzProg,menuProg,items,STARTS,mapCv,tileTex,splatTex,splats,puffs,blobs,dots,beamProg,puffProg,flashProg,shaftProg,brightProg,blurProg,finalProg,blobProg,dotProg'.split(',');
+var baut = false, KART = {}, KTEILE = 'GR,CLIMB,ZUG,DREH,ZIMMER,HX,HZ,NX,NZ,STIL,HAFEN,solProg,gndProg,folProg,shFolProg,world,skyProg,skyTex,skyMesh,aoTex,prog,shadowProg,splatProg,shadowTex,shadowFb,lightVP,SUN,VIS,drawn,solids,grpN,rnS,SPOTS,foTex,cubeTex,cubeNone,beams,paths,puddles,nodes,cells,pathG,pathP,pathK,figProg,platzProg,menuProg,items,STARTS,mapCv,tileTex,splatTex,splats,puffs,blobs,dots,beamProg,puffProg,flashProg,shaftProg,brightProg,blurProg,finalProg,blobProg,dotProg'.split(',');
 function karteMerken() { var o = {}; KTEILE.forEach(function (n) { o[n] = window[n]; }); return KART[kartenName()] = o; }
 function karteHolen(o) { KTEILE.forEach(function (n) { window[n] = o[n]; }); }
 function karteWechseln(k) { // baut die andere Karte auf, das Spiel laeuft dabei weiter
   if (baut || kartenName() === k) return; baut = true; CFG.map = k; save(); var b = document.createElement('div'); b.id = 'boot'; b.innerHTML = '<b>' + KNAME[k] + '</b><div><i></i><i></i><i></i><i></i></div><p>Map wird geladen …</p>'; document.body.appendChild(b);
   setTimeout(function () { var alt = karteMerken(), da = KART[k]; if (da) { karteHolen(da); splatN = splatAll = 0; balls = []; bombs = []; oldPaint(); if (STIL !== LOOK_AN) lookAn(LOOK_AN); last = performance.now(); apply(); baut = false; paint(); b.remove(); return; } if (HANDY) { KART = {}; [shadowTex, skyTex, aoTex, foTex, cubeTex].forEach(function (t) { gl.deleteTexture(t); }); gl.deleteFramebuffer(shadowFb); ['sol', 'fol', 'gnd'].forEach(function (n) { gl.deleteVertexArray(world[n].v); gl.deleteBuffer(world[n].b); }); }
-    STIL = ''; HAFEN = k !== 'wald'; ZIMMER = k === 'zimmer'; GR = ZIMMER ? 1.7 : 1.35; CLIMB = ZIMMER ? 2.65 : 2.2; ZUG = null; HX = ZIMMER ? 53.5 : 34; HZ = ZIMMER ? 45 : 28; NX = 2 * HX; NZ = 2 * HZ; SUN = V.norm([0.80, HAFEN ? 0.56 : 0.86, 0.46]); arenaGeo.d = []; shellGeo.d = []; groundGeo.d = []; grassGeo.d = []; solids = []; STARTS = []; SPOTS = []; items = []; nodes = []; cells = []; beams = null; mapCv = null; grp = grpN = 0; splatN = splatAll = 0; balls = []; bombs = []; initGL(cv); bakeAll(); [tileTex, splatTex].forEach(function (t) { gl.deleteTexture(t); }); tileTex = alt.tileTex; splatTex = alt.splatTex; splats = alt.splats; puffs = alt.puffs; blobs = alt.blobs; dots = alt.dots; licht(); loadMap(); lookAn(LOOK_AN); last = performance.now(); apply(); baut = false; paint(); b.classList.add('weg'); setTimeout(function () { b.remove(); }, 400); }, 80);
+    STIL = ''; HAFEN = k !== 'wald'; ZIMMER = k === 'zimmer'; GR = ZIMMER ? 1.7 : 1.35; CLIMB = ZIMMER ? 2.65 : 2.2; ZUG = null; DREH = null; HX = ZIMMER ? 70.5 : 34; HZ = ZIMMER ? 59 : 28; NX = 2 * HX; NZ = 2 * HZ; SUN = V.norm([0.80, HAFEN ? 0.56 : 0.86, 0.46]); arenaGeo.d = []; shellGeo.d = []; groundGeo.d = []; grassGeo.d = []; solids = []; STARTS = []; SPOTS = []; items = []; nodes = []; cells = []; beams = null; mapCv = null; grp = grpN = 0; splatN = splatAll = 0; balls = []; bombs = []; initGL(cv); bakeAll(); [tileTex, splatTex].forEach(function (t) { gl.deleteTexture(t); }); tileTex = alt.tileTex; splatTex = alt.splatTex; splats = alt.splats; puffs = alt.puffs; blobs = alt.blobs; dots = alt.dots; licht(); loadMap(); lookAn(LOOK_AN); last = performance.now(); apply(); baut = false; paint(); b.classList.add('weg'); setTimeout(function () { b.remove(); }, 400); }, 80);
 }
 function schritt(n) { try { if (n) localStorage.setItem('pb_schritt', n); else localStorage.removeItem('pb_schritt'); } catch (e) {} }
 var zuletzt = ''; try { zuletzt = localStorage.getItem('pb_schritt') || ''; } catch (e) {}
@@ -2617,11 +2694,11 @@ function fArt() { // gemischt aus einem Beutel, damit nicht dreimal dasselbe kom
 }
 function fPlatz(ab) { // freie Stelle: bekannte Plätze zuerst, sonst irgendwo auf der Karte
   function frei(s, d) { return !items.some(function (o) { return !o.off && Math.hypot(o.p[0] - s[0], o.p[2] - s[2]) < d && Math.abs(o.p[1] - s[1]) < 3; }) && !P.some(function (p) { return p && !p.out && !isBot(p.i) && Math.hypot(p.x - s[0], p.z - s[2]) < 6; }); }
-  var L = SPOTS.concat([[0, ZIMMER ? 0.05 : CTR, 0]]).filter(function (s) { return frei(s, 2); }); if (L.length && Math.random() < ab) return L[Math.floor(Math.random() * L.length)].slice();
+  var L = SPOTS.concat([[ZIMMER ? -11.2 : 0, ZIMMER ? 0.05 : CTR, ZIMMER ? 7.7 : 0]]).filter(function (s) { return frei(s, 2); }); if (L.length && Math.random() < ab) return L[Math.floor(Math.random() * L.length)].slice();
   for (var v = 0; v < 160; v++) { var n = nodes[Math.floor(Math.random() * nodes.length)], q; if (!n || n.low || n.e.length < 3 || Math.abs(n.x) > HX - 2.5 || Math.abs(n.z) > HZ - 2.5) continue; q = [n.x, n.y + 0.03, n.z]; if (frei(q, v < 100 ? 6 : 3) && headroom(n.x, n.z, n.y) > 2.2) return q; } return L.length ? L[0].slice() : null;
 }
 newItem = function (it) { var s = fPlatz(0.4); if (!s) return false; it.p = s; it.off = false; it.t = 0; it.k = fArt(); return true; };
-newWave = function () { items = []; fBeutel = []; fRegen = []; ZEITLUPE = 0; for (var i = 0; i < FRAGEN; i++) { var s = i ? fPlatz(0.5) : [0, ZIMMER ? 0.05 : CTR, 0]; if (s) items.push({ p: s, off: false, t: 0, s: i, k: fArt() }); } itemNo = 0; P.forEach(function (p) { p.got = 0; }); };
+newWave = function () { items = []; fBeutel = []; fRegen = []; ZEITLUPE = 0; for (var i = 0; i < (ZIMMER ? 21 : FRAGEN); i++) { var s = i ? fPlatz(0.5) : [ZIMMER ? -11.2 : 0, ZIMMER ? 0.05 : CTR, ZIMMER ? 7.7 : 0]; if (s) items.push({ p: s, off: false, t: 0, s: i, k: fArt() }); } itemNo = 0; P.forEach(function (p) { p.got = 0; }); };
 
 // ----- Wirkung -----
 function fAn(p, id, d) { (p.fx || (p.fx = {}))[id] = d; }
@@ -2828,7 +2905,7 @@ function nLobby(sagen) { // Runde vorbei, die Gruppe bleibt zusammen
 }
 function nKick(slot) { var N = NETZ; if (!N || N.gast) return; N.links = N.links.filter(function (L) { if (L.slot !== slot) return true; nRoh(L, '["raus"]'); N.bann[L.wer] = 1; setTimeout(function () { if (L.pc) L.pc.close(); }, 400); return false; }); NHINW = nHeisst(slot) + ' ist raus.'; delete N.leute[slot]; nListe(); }
 function nStart() { // Gastgeber: alle laden die Map, dann geht es zusammen los
-  var N = NETZ; if (!N || N.gast || N.laed || !nDa()) return; nListe(); var A = N.alt || CFG, c = { map: N9MAP || CFG.map, goal: NZIEL, hits: A.hits, kit: A.kit, bomben: A.bomben, lava: 'aus' }; N.bereit = {}; N.mit = nLeute().filter(function (g) { return g.da || g.slot === 0; }).map(function (g) { return g.slot; }); nSag(['karte', c]); N.ladT = nJetzt(); nKarte(c, function () { N.bereit[0] = 1; nLos(N); });
+  var N = NETZ; if (!N || N.gast || N.laed || !nDa()) return; nListe(); var A = N.alt || CFG, c = { map: N9MAP || CFG.map, goal: NZIEL, hits: A.hits, kit: A.kit, bomben: A.bomben, lava: 'aus' }; N.bereit = {}; N.mit = nLeute().filter(function (g) { return g.da || g.slot === 0; }).map(function (g) { return g.slot; }); c.z = 2; nSag(['karte', c]); N.ladT = nJetzt(); nKarte(c, function () { N.bereit[0] = 1; nLos(N); });
 }
 function nKarte(c, fertig) {
   var N = NETZ; if (!N) return; if (!KNAME[c.map] || (c.goal !== 0 && !(c.goal > 0 && c.goal < 1000)) || !(c.hits > 0 && c.hits < 50)) return; N.laed = true; N.spielt = false; N.leise = false; NHINW = ''; if (paused) { paused = false; toPause(false); $('pause').hidden = true; } mode = 'lobby'; nZeig('laden'); nRundeAn(N); CFG.goal = c.goal; CFG.hits = c.hits; CFG.kit = c.kit === 'messer' ? 'messer' : 'waffen'; CFG.bomben = c.bomben === 'aus' ? 'aus' : 'an'; apply();
@@ -2857,7 +2934,7 @@ function nVon(N, s, d) { // s = Platz des Absenders
   if (N.gast && s === 0) {
     if (t === 'da') { N.links[0].pause = !!d[1]; return; }
     if (t === 'liste' && Array.isArray(d[2])) { N.ich = d[1] | 0; N.drin = true; var alt = N.leute; N.leute = []; d[2].forEach(function (a) { var k = a[0] | 0, g = alt[k] || nNeuer(k); g.name = nName(a[1]); g.skin = SKINS.some(function (z) { return z[0] === a[2]; }) ? a[2] : 'capt'; g.w1 = WEAPONS[a[3]] ? a[3] : 'marker'; g.w2 = WEAPONS[a[4]] ? a[4] : 'smg'; g.team = a[5] ? 1 : 0; g.da = !!a[6]; N.leute[k] = g; }); N.gArt = d[3]; N.gLauf = !!d[4]; N.gMap = KNAME[d[5]] ? d[5] : ''; N.gZiel = d[6] | 0; if (!N.spielt && !N.laed) { if (NSTAND === 'suche') { NHINW = ''; nZeig('raum'); sound('beep'); } else nMal(); } nInfo(); return; }
-    if (t === 'karte' && d[1]) { nKarte(d[1], function () { nSag(['bereit']); }); return; }
+    if (t === 'karte' && d[1]) { if (d[1].map === 'zimmer' && d[1].z !== 2) { nEnde('Ihr habt verschiedene Versionen. Ladet das Spiel alle neu.'); return; } nKarte(d[1], function () { nSag(['bereit', 2]); }); return; }
     if (t === 'los' && Array.isArray(d[1]) && d[1].every(function (o) { return nZahl(o[0]) && o[0].length === 3; }) && Array.isArray(d[3]) && d[3].some(function (q) { return q[0] === N.ich; })) { nAnfang(d[1], d[2] | 0, d[3], d[4] === 'team' ? 'team' : 'alle'); return; }
     if (t === 'raus') { nEnde('Der Gastgeber hat dich aus der Gruppe genommen.'); return; } if (t === 'zu') { nEnde('Der Gastgeber hat die Gruppe beendet.'); return; } if (t === 'alt') { nEnde('Ihr habt verschiedene Versionen. Ladet das Spiel alle neu.'); return; }
     if (t === 'lobby') { N.gLauf = false; if (N.spielt || N.laed) { NHINW = 'Der Gastgeber ist im Menü, ihr seid noch zusammen.'; nLobby(false); } return; }
@@ -2865,7 +2942,7 @@ function nVon(N, s, d) { // s = Platz des Absenders
     if (t === 'punkte' && d[1]) { N.K = d[1]; nWertung(true); return; }
   }
   if (!N.gast) {
-    if (t === 'bereit') { if (N.bereit) { N.bereit[s] = 1; nLos(N); } return; } if (t === 'noch') { if (mode === 'match' || mode === 'lobby') nStart(); return; }
+    if (t === 'bereit') { if (ZIMMER && d[1] !== 2) { nSagAn(s, ['alt']); return; } if (N.bereit) { N.bereit[s] = 1; nLos(N); } return; } if (t === 'noch') { if (mode === 'match' || mode === 'lobby') nStart(); return; }
     if (t === 'geht') { i = nIdx(s); if (N.spielt && i > 0) { N.leute[s].zuletzt = -1e9; N.idx.filter(function (k) { return k && k !== s && N.leute[k] && N.leute[k].zuletzt > nJetzt() - 6000; }).length || (NHINW = nHeisst(s) + ' ist zurück im Menü, ihr seid noch zusammen.', nLobby(true)); } return; }
     if (t === 'tschuess') { if (!N.leute[s]) return; var n = nHeisst(s); N.links = N.links.filter(function (L) { return L.slot !== s; }); delete N.leute[s]; NHINW = n + ' hat die Gruppe verlassen.'; if (N.spielt && !N.idx.some(function (k) { return k && N.leute[k]; })) nLobby(true); nListe(); return; }
   }
@@ -2898,11 +2975,11 @@ function nKnall(q) { var w = cur(q); q.flash = 0.045; q.flashOn = !CALM; q.kick 
 
 // ----- Eigenen Stand schicken, fremde sanft anzeigen -----
 var NFL = ['x', 'y', 'z', 'yaw', 'pitch', 'duck', 'prone', 'runT', 'speed', 'climbT', 'zoomT', 'slideT', 'ready', 'mvx', 'mvz', 'eyeY', 'vx', 'vz', 'flug', 'air', 'sz'];
-function nJetztSenden(N) { var p = P[0]; if (!p) return; nSag(['s', [Math.round(nJetzt()), NFL.map(function (k) { return nr(p[k] || 0); }), p.wep[p.w].k, p.reload ? nr(p.reload / p.relD) : 0, p.climb ? nr(clamp(p.climb.t / p.climb.d, 0, 1)) : -1, (p.out ? 1 : 0) | (p.safe > 0 ? 2 : 0) | (p.shield ? 4 : 0) | (p.geist ? 16 : 0), ZUG && !N.gast ? nr(ZUG.s) : -1, -1]], true); }
+function nJetztSenden(N) { var p = P[0]; if (!p) return; nSag(['s', [Math.round(nJetzt()), NFL.map(function (k) { return nr(p[k] || 0); }), p.wep[p.w].k, p.reload ? nr(p.reload / p.relD) : 0, p.climb ? nr(clamp(p.climb.t / p.climb.d, 0, 1)) : -1, (p.out ? 1 : 0) | (p.safe > 0 ? 2 : 0) | (p.shield ? 4 : 0) | (p.geist ? 16 : 0), ZUG && !N.gast ? nr(ZUG.s) : -1, DREH && !N.gast ? nr(DREH.t) : -1]], true); }
 function nStand(N, g, d, s) {
   if (!Array.isArray(d) || !nZahl(d[1]) || d[1].length !== NFL.length) return; var jetzt = nJetzt(), off = jetzt - d[0], b = g.buf, o = {}; g.zuletzt = jetzt; if (b.length && d[0] < b[b.length - 1].t - 3000) { b.length = 0; g.hin = undefined; } if (g.hin === undefined || off < g.hin) g.hin = off; else { g.hin += 0.02; g.zitter = (g.zitter || 20) * 0.97 + Math.min(200, off - g.hin) * 0.03; if (off - g.hin > 1500) g.hin = off; }
   if (b.length && b[b.length - 1].t >= d[0]) return; NFL.forEach(function (k, i) { o[k] = d[1][i]; }); o.t = d[0]; o.w = WEAPONS[d[2]] ? d[2] : 'marker'; o.reload = clamp(+d[3] || 0, 0, 1); o.c = +d[4]; o.f = d[5] | 0; b.push(o); if (b.length > 40) b.shift();
-  if (N.gast && s === 0) { if (ZUG && d[6] >= 0) { var G = ZUG.L[ZUG.N], ab = (((d[6] - ZUG.s) % G) + G) % G; if (ab > G / 2) ab -= G; ZUG.s += Math.abs(ab) > 4 ? ab : ab * 0.04; } }
+  if (N.gast && s === 0) { if (DREH && d[7] > 0) { var dz = d[7] - DREH.t; DREH.t += Math.abs(dz) > 2 ? dz : dz * 0.04; } if (ZUG && d[6] >= 0) { var G = ZUG.L[ZUG.N], ab = (((d[6] - ZUG.s) % G) + G) % G; if (ab > G / 2) ab -= G; ZUG.s += Math.abs(ab) > 4 ? ab : ab * 0.04; } }
 }
 function nBeweg(p, dt) {
   var N = NETZ, s = N.idx[p.i], g = N.leute[s], b = g ? g.buf : [], a, c, u, i, neu = b[b.length - 1]; if (g && p.skin !== g.skin) nFigur(p, s); if (p.weg && neu && nJetzt() - g.zuletzt < 1000) p.weg = false;
